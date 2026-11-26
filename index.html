@@ -718,9 +718,10 @@ tabs.forEach((b,i)=>{b.addEventListener('click',()=>sel(b));b.addEventListener('
         <label class="fld" for="ctEmpresa">Empresa<input id="ctEmpresa" maxlength="80" autocomplete="organization"></label>
       </div>
       <div class="row2">
+        <label class="fld" for="ctEmail">Correo electrónico<input id="ctEmail" type="email" maxlength="120" inputmode="email" autocomplete="email" placeholder="tu@empresa.com"></label>
         <label class="fld" for="ctTel">WhatsApp o teléfono<input id="ctTel" maxlength="20" inputmode="tel" autocomplete="tel"></label>
-        <label class="fld" for="ctFecha">Fecha de tu expo<input id="ctFecha" maxlength="40" placeholder="Ej. marzo 2027"></label>
       </div>
+      <label class="fld" for="ctFecha">Fecha de tu expo<input id="ctFecha" maxlength="40" placeholder="Ej. marzo 2027"></label>
       <label class="fld" for="ctNota">¿Cuántos proveedores o vendedores participan?<textarea id="ctNota" maxlength="500" style="min-height:80px"></textarea></label>
       <p class="legalnote">Usaremos tus datos solo para contactarte sobre tu solicitud. Consulta el <a href="/privacidad">aviso de privacidad</a>.</p>
       <button class="btn btn-acc" type="submit">Enviar solicitud</button>
@@ -776,9 +777,11 @@ tabs.forEach((b,i)=>{b.addEventListener('click',()=>sel(b));b.addEventListener('
     e.preventDefault();
     const n=$('ctNombre').value.trim(),tel=$('ctTel').value.trim();
     if(n.length<2||tel.replace(/\D/g,'').length<7){msg($('ctMsg'),'Escribe tu nombre y un teléfono de al menos 7 dígitos.',false);return}
+    const em=$('ctEmail').value.trim();
+    if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg($('ctMsg'),'Revisa tu correo electrónico, parece que tiene un error.',false);return}
     if(bot('ctWeb')){msg($('ctMsg'),'Listo, recibimos tu solicitud. Te escribimos pronto.',true);return}
     const btn=e.submitter;if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true');btn.dataset.t=btn.textContent;btn.textContent='Enviando…'}
-    try{await rpc('web_enviar_contacto',{p_nombre:n,p_empresa:$('ctEmpresa').value,p_telefono:tel,p_fecha:$('ctFecha').value,p_nota:$('ctNota').value});msg($('ctMsg'),'Listo, recibimos tu solicitud. Te escribimos pronto.',true);e.target.reset()}
+    try{await rpc('web_enviar_contacto',{p_nombre:n,p_empresa:$('ctEmpresa').value,p_telefono:tel,p_fecha:$('ctFecha').value,p_nota:$('ctNota').value,p_email:em});msg($('ctMsg'),'Listo, recibimos tu solicitud. Te escribimos pronto.',true);e.target.reset()}
     catch(err){msg($('ctMsg'),'No se pudo enviar. Intenta de nuevo en un momento.',false)}
     finally{if(btn){btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent=btn.dataset.t}}
   });
